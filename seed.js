@@ -4,15 +4,28 @@ import Software from "./models/Software.js";
 
 dotenv.config();
 
-const data = [
+const capitalize = (s) => {
+  if (typeof s !== 'string') return '';
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
+const processData = (data) => {
+    return data.map(item => ({
+        ...item,
+        suitableFor: item.suitableFor.map(capitalize),
+        purpose: item.purpose.map(capitalize),
+    }));
+};
+
+const rawData = [
   // 🧾 ОФІСНІ ПРОГРАМИ
   {
     name: "LibreOffice",
     category: "Офісні програми",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["офіс", "навчання"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Офіс", "Навчання"],
     description: "Безкоштовний офісний пакет з підтримкою документів Microsoft Office."
   },
   {
@@ -20,8 +33,8 @@ const data = [
     category: "Офісні програми",
     os: ["Windows", "macOS"],
     free: false,
-    suitableFor: ["досвідчений", "професіонал"],
-    purpose: ["офіс"],
+    suitableFor: ["Досвідчений", "Професіонал"],
+    purpose: ["Офіс"],
     description: "Комерційний офісний пакет із Word, Excel, PowerPoint."
   },
   {
@@ -29,8 +42,8 @@ const data = [
     category: "Офісні програми",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["офіс", "навчання"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Офіс", "Навчання"],
     description: "Зручний офісний пакет із сучасним інтерфейсом і підтримкою форматів DOCX, XLSX, PPTX."
   },
   {
@@ -38,8 +51,8 @@ const data = [
     category: "Офісні програми",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений", "професіонал"],
-    purpose: ["офіс", "навчання"],
+    suitableFor: ["Новачок", "Досвідчений", "Професіонал"],
+    purpose: ["Офіс", "Навчання"],
     description: "Онлайн-редактор документів із спільною роботою та автозбереженням."
   },
 
@@ -49,8 +62,8 @@ const data = [
     category: "Розробка",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений", "професіонал"],
-    purpose: ["розробка"],
+    suitableFor: ["Новачок", "Досвідчений", "Професіонал"],
+    purpose: ["Розробка"],
     description: "Безкоштовний редактор коду від Microsoft із підтримкою розширень."
   },
   {
@@ -58,8 +71,8 @@ const data = [
     category: "Розробка",
     os: ["Windows", "Linux", "macOS"],
     free: false,
-    suitableFor: ["досвідчений", "професіонал"],
-    purpose: ["розробка"],
+    suitableFor: ["Досвідчений", "Професіонал"],
+    purpose: ["Розробка"], 
     description: "Потужне середовище для розробки Java та інших мов із глибоким аналізом коду."
   },
   {
@@ -67,8 +80,8 @@ const data = [
     category: "Розробка",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["досвідчений", "професіонал"],
-    purpose: ["розробка"],
+    suitableFor: ["Досвідчений", "Професіонал"],
+    purpose: ["Розробка"],
     description: "IDE для Python від JetBrains із автодоповненням, налагодженням і віртуальними середовищами."
   },
   {
@@ -76,8 +89,8 @@ const data = [
     category: "Розробка",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["досвідчений", "професіонал"],
-    purpose: ["розробка"],
+    suitableFor: ["Досвідчений", "Професіонал"],
+    purpose: ["Розробка"],
     description: "Офіційна IDE для Android-розробки з емулятором і візуальним редактором інтерфейсу."
   },
   {
@@ -85,8 +98,8 @@ const data = [
     category: "Розробка",
     os: ["Windows", "Linux", "macOS"],
     free: false,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["розробка"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Розробка"],
     description: "Легкий і швидкий редактор тексту з потужними можливостями для програмістів."
   },
 
@@ -96,8 +109,8 @@ const data = [
     category: "Графіка та дизайн",
     os: ["Windows", "macOS"],
     free: false,
-    suitableFor: ["досвідчений", "професіонал"],
-    purpose: ["мультимедіа", "дизайн"],
+    suitableFor: ["Досвідчений", "Професіонал"],
+    purpose: ["Мультимедіа", "Дизайн"],
     description: "Професійний редактор растрової графіки."
   },
   {
@@ -105,8 +118,8 @@ const data = [
     category: "Графіка та дизайн",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["мультимедіа", "дизайн"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Мультимедіа", "Дизайн"],
     description: "Безкоштовна альтернатива Photoshop для редагування зображень."
   },
   {
@@ -114,8 +127,8 @@ const data = [
     category: "Графіка та дизайн",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["дизайн"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Дизайн"],
     description: "Редактор векторної графіки, аналог Adobe Illustrator."
   },
   {
@@ -123,8 +136,8 @@ const data = [
     category: "3D моделювання",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["досвідчений", "професіонал"],
-    purpose: ["мультимедіа", "дизайн"],
+    suitableFor: ["Досвідчений", "Професіонал"],
+    purpose: ["Мультимедіа", "Дизайн"],
     description: "Потужний інструмент для створення 3D-моделей, анімації та візуалізації."
   },
   {
@@ -132,8 +145,8 @@ const data = [
     category: "Графіка та дизайн",
     os: ["Windows", "macOS"],
     free: false,
-    suitableFor: ["професіонал"],
-    purpose: ["дизайн"],
+    suitableFor: ["Професіонал"],
+    purpose: ["Дизайн"],
     description: "Професійний редактор векторної графіки."
   },
 
@@ -143,8 +156,8 @@ const data = [
     category: "Ігри",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["ігри"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Ігри"],
     description: "Популярна платформа для купівлі та запуску комп’ютерних ігор."
   },
   {
@@ -152,8 +165,8 @@ const data = [
     category: "Ігри",
     os: ["Windows", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["ігри"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Ігри"],
     description: "Платформа для ігор від Epic Games з безкоштовними релізами щотижня."
   },
   {
@@ -161,8 +174,8 @@ const data = [
     category: "Комунікації / Ігри",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["ігри", "комунікації"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Ігри", "Комунікації"],
     description: "Чат і голосовий сервіс для геймерів і спільнот."
   },
 
@@ -172,8 +185,8 @@ const data = [
     category: "Мультимедіа",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["мультимедіа"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Мультимедіа"],
     description: "Медіаплеєр, що відтворює будь-які аудіо- та відеоформати."
   },
   {
@@ -181,8 +194,8 @@ const data = [
     category: "Мультимедіа",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["мультимедіа", "навчання"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Мультимедіа", "Навчання"],
     description: "Безкоштовний редактор аудіо для запису, обрізання й обробки звуку."
   },
   {
@@ -190,8 +203,8 @@ const data = [
     category: "Мультимедіа",
     os: ["Windows", "macOS", "Linux"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["мультимедіа"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Мультимедіа"],
     description: "Стрімінговий сервіс для прослуховування музики."
   },
 
@@ -201,8 +214,8 @@ const data = [
     category: "Навчання",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["навчання"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Навчання"],
     description: "Програма для запам’ятовування інформації з використанням флеш-карт."
   },
   {
@@ -210,8 +223,8 @@ const data = [
     category: "Навчання",
     os: ["Windows", "Linux", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["навчання"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Навчання"],
     description: "Інструмент для побудови графіків і вивчення математики."
   },
   {
@@ -219,8 +232,8 @@ const data = [
     category: "Організація / Навчання",
     os: ["Windows", "macOS"],
     free: true,
-    suitableFor: ["новачок", "досвідчений", "професіонал"],
-    purpose: ["навчання", "офіс"],
+    suitableFor: ["Новачок", "Досвідчений", "Професіонал"],
+    purpose: ["Навчання", "Офіс"], 
     description: "Зручний застосунок для ведення нотаток, баз даних і планування проєктів."
   },
   {
@@ -228,8 +241,8 @@ const data = [
     category: "Організація / Навчання",
     os: ["Windows", "macOS", "Linux"],
     free: true,
-    suitableFor: ["досвідчений", "професіонал"],
-    purpose: ["навчання", "офіс"],
+    suitableFor: ["Досвідчений", "Професіонал"],
+    purpose: ["Навчання", "Офіс"],
     description: "Інструмент для зберігання нотаток у вигляді пов’язаних markdown-файлів."
   },
 
@@ -239,8 +252,8 @@ const data = [
     category: "Системні утиліти",
     os: ["Windows"],
     free: true,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["офіс", "система"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Офіс", "Система"],
     description: "Архіватор із високим ступенем стиснення."
   },
   {
@@ -248,8 +261,8 @@ const data = [
     category: "Системні утиліти",
     os: ["Windows"],
     free: false,
-    suitableFor: ["новачок", "досвідчений"],
-    purpose: ["офіс", "система"],
+    suitableFor: ["Новачок", "Досвідчений"],
+    purpose: ["Офіс", "Система"], 
     description: "Популярний архіватор файлів із зручним інтерфейсом."
   },
   {
@@ -257,8 +270,8 @@ const data = [
     category: "Системні утиліти",
     os: ["Windows"],
     free: true,
-    suitableFor: ["новачок"],
-    purpose: ["система"],
+    suitableFor: ["Новачок"],
+    purpose: ["Система"],
     description: "Інструмент для очищення системи від непотрібних файлів."
   },
   {
@@ -266,8 +279,8 @@ const data = [
     category: "Системні утиліти",
     os: ["Windows", "macOS"],
     free: true,
-    suitableFor: ["професіонал"],
-    purpose: ["розробка"],
+    suitableFor: ["Професіонал"],
+    purpose: ["Розробка"],
     description: "Платформа для контейнеризації додатків і мікросервісів."
   },
   {
@@ -275,11 +288,13 @@ const data = [
     category: "Системні утиліти",
     os: ["Windows", "Linux"],
     free: false,
-    suitableFor: ["досвідчений", "професіонал"],
-    purpose: ["розробка", "система"],
+    suitableFor: ["Досвідчений", "Професіонал"],
+    purpose: ["Розробка", "Система"],
     description: "Професійне середовище для створення та управління віртуальними машинами."
   }
 ];
+
+const data = processData(rawData);
 
 mongoose
   .connect(process.env.MONGO_URI)

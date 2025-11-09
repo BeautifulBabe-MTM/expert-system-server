@@ -50,6 +50,46 @@ router.get("/", async (req, res) => {
   }
 });
 
+
+router.get("/meta", async (req, res) => {
+  try {
+    const software = await Software.find();
+
+    // Якщо база порожня
+    if (!software.length) {
+      return res.json({
+        osList: [],
+        purposes: [],
+        categories: [],
+      });
+    }
+
+    // Збираємо унікальні значення
+    const osSet = new Set();
+    const purposesSet = new Set();
+    const categoriesSet = new Set();
+
+    software.forEach(sw => {
+      sw.os?.forEach(os => osSet.add(os));
+      sw.purpose?.forEach(p => purposesSet.add(p));
+      if (sw.category) categoriesSet.add(sw.category);
+    });
+
+    res.json({
+      osList: Array.from(osSet),
+      purposes: Array.from(purposesSet),
+      categories: Array.from(categoriesSet),
+    });
+  } catch (error) {
+    console.error("Помилка отримання метаданих:", error);
+    res.status(500).json({
+      message: "Помилка отримання метаданих",
+      error: error.message,
+    });
+  }
+});
+
+
 router.get("/:id", async (req, res) => {
   try {
     const software = await Software.findById(req.params.id);
